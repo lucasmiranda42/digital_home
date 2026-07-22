@@ -21,6 +21,7 @@ authors:
   - name: B Müller-Myhsok
   - name: MV Schmidt
 paper_es: https://www.nature.com/articles/s41467-023-40040-3
+website_es: https://deepof.ai
 page_es: https://deepof.readthedocs.io/en/latest/#
 code_es: https://github.com/mlfpm/deepof
 ---

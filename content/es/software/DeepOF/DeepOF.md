@@ -6,12 +6,17 @@ weight: 1
 aliases: ["/software/DeepOF/"]
 tags: ["Software", "DeepOF", "DeepLabCut", "SLEAP", "Roedores", "Series temporales", "Postprocesado", "Videos", "Python", "Jupyter", "Machine Learning", "Deep Learning", "Comportamiento animal"]
 author: ["Lucas Miranda"]
+website_es: https://deepof.ai
+docs_es: https://deepof.readthedocs.io/en/latest/
+code_es: https://github.com/mlfpm/deepof
 cover:
   image: deepof_cover.png
   alt: "DeepOF logo with text"
 ---
 
 ### DeepOF es un paquete de Python para procesar datos de trackeo de animales, obtenidos con [DeepLabCut](https://www.mackenziemathislab.org/deeplabcut#:~:text=DeepLabCut%E2%84%A2%20is%20an%20efficient,typically%2050%2D200%20frames) o [SLEAP](https://sleap.ai/).
+
+[Sitio web](https://deepof.ai) · [Documentación](https://deepof.readthedocs.io/en/latest/) · [Código](https://github.com/mlfpm/deepof)
 
 Las herramientas que tenemos disponibles para cuantificar lo que hacen los animales evolucionaron significativamente en la última década. Desde la observación de animales en la naturaleza, la etología se desplazó significativamente hacia pruebas más simples y controladas en el laboratorio, generalmente midiendo respuestas sencillas a ciertos estímulos.
 
@@ -66,4 +71,4 @@ Por último, DeepOF incluye un pipeline de interpretabilidad para explorar qué 
 
 ### ¿Y ahora qué?
 
-DeepOF está disponible en [GitHub](https://github.com/mlfpm/deepof) y [PyPI](https://pypi.org/project/deepof/). [Acá](https://deepof.readthedocs.io/en/latest/) podés encontrar documentación detallada, incluyendo instalación en distintos sistemas operativos y tutoriales. Si te interesa entrar en detalle, podés leer nuestras dos publicaciones. La primera es sobre el [software en sí](https://joss.theoj.org/papers/10.21105/joss.05394), mientras que la segunda describe cómo usamos DeepOF para [caracterizar un modelo de ratón de estrés crónico](https://www.nature.com/articles/s41467-023-40040-3).
+DeepOF está disponible en el [sitio web del proyecto](https://deepof.ai), [GitHub](https://github.com/mlfpm/deepof) y [PyPI](https://pypi.org/project/deepof/). [Acá](https://deepof.readthedocs.io/en/latest/) podés encontrar documentación detallada, incluyendo instalación en distintos sistemas operativos y tutoriales. Si te interesa entrar en detalle, podés leer nuestras dos publicaciones. La primera es sobre el [software en sí](https://joss.theoj.org/papers/10.21105/joss.05394), mientras que la segunda describe cómo usamos DeepOF para [caracterizar un modelo de ratón de estrés crónico](https://www.nature.com/articles/s41467-023-40040-3).

@@ -6,12 +6,17 @@ weight: 1
 aliases: ["/software/DeepOF/"]
 tags: ["Software", "DeepOF", "DeepLabCut", "SLEAP", "Rodents", "Time-series", "Postprocessing", "Videos", "Python", "Jupyter", "Machine Learning", "Deep Learning", "Behavior"]
 author: ["Lucas Miranda"]
+website: https://deepof.ai
+docs: https://deepof.readthedocs.io/en/latest/
+code: https://github.com/mlfpm/deepof
 cover:
   image: deepof_cover.png
   alt: "DeepOF logo with text"
 ---
 
 ### DeepOF is a Python suite to process animal motion tracking data, obtained using [DeepLabCut](https://www.mackenziemathislab.org/deeplabcut#:~:text=DeepLabCut%E2%84%A2%20is%20an%20efficient,typically%2050%2D200%20frames) or [SLEAP](https://sleap.ai/).
+
+[Website](https://deepof.ai) · [Documentation](https://deepof.readthedocs.io/en/latest/) · [Code](https://github.com/mlfpm/deepof)
 
 The tools we have when it comes to quantifying what animals do have evolved significantly in
 the last decade. Starting from observational research of animals in the wild, the field of ethology massively shifted towards more simplistic and controlled tests in the lab, often measuring relatively simplistic univariate responses to stimuli.
@@ -68,4 +73,4 @@ That's all for now. All in all, DeepOF is a versatile tool that can help you ext
 
 ### Where do I go next?
 
-DeepOF is available on [GitHub](https://github.com/mlfpm/deepof) and [PyPI](https://pypi.org/project/deepof/). You can detailed installation instructions, as well as documentation and tutorials [here](https://deepof.readthedocs.io/en/latest/). Moreover, there are two publications you can read! One about the [software itself](https://joss.theoj.org/papers/10.21105/joss.05394), and another one in which we used to [characterize a mouse model of chronic stress](https://www.nature.com/articles/s41467-023-40040-3)!
+DeepOF is available from the [project website](https://deepof.ai), [GitHub](https://github.com/mlfpm/deepof), and [PyPI](https://pypi.org/project/deepof/). You can find detailed installation instructions, documentation, and tutorials [here](https://deepof.readthedocs.io/en/latest/). Moreover, there are two publications you can read! One about the [software itself](https://joss.theoj.org/papers/10.21105/joss.05394), and another one in which we used to [characterize a mouse model of chronic stress](https://www.nature.com/articles/s41467-023-40040-3)!

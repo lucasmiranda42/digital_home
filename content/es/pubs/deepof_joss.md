@@ -10,6 +10,6 @@ authors:
   - name: MV Schmidt
   - name: B Müller-Myhsok
 paper_es: https://joss.theoj.org/papers/10.21105/joss.05394
-page_es: http://localhost:1313/en/software/deepof/deepof/
+website_es: https://deepof.ai
 code_es: https://github.com/mlfpm/deepof
 ---
