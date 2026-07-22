@@ -23,7 +23,7 @@ the last decade. Starting from observational research of animals in the wild, th
 
 Recently, advances is computer vision and machine learning allowed researchers to thoroughly track the detailed movement of animals both in the lab and in the wild, without the need for physical labels! Typically, these programs rely on transfer learning from neural networks pretrained on large image datasets, which first extract video frame features. Upon labelling relatively few frames with body parts of interest, the networks can then be fine-tuned to track these body parts across the entire video dataset we have. Below you can see the general workflow of the [original DeepLabCut paper](https://www.nature.com/articles/s41593-018-0209-y). More modern architectures can track keypoints [even with no labelling at all](https://arxiv.org/abs/2203.07436), although they remain less accurate than these supervised fine-tuned methods.
 
-![Supervised pipeline in DeepOF](../deeplabcut.png)
+![Supervised pipeline in DeepOF](/assets/deepof/deeplabcut.png)
 
 By transforming raw video footage into time series of tracked body parts, these approaches (including the aforementioned [DeepLabCut](https://www.mackenziemathislab.org/deeplabcut#:~:text=DeepLabCut%E2%84%A2%20is%20an%20efficient,typically%2050%2D200%20frames) and [SLEAP](https://sleap.ai/)) paved the way for analysis tools that can automatically tag and characterize behavior in many innovative ways.
 
@@ -31,7 +31,7 @@ DeepOF is our humble contribution to this endeavor. It offers both supervised an
 
 The included supervised pipeline uses a series of rule-based annotators and pre-trained machine learning models to detect when the animals that are being tracked are displaying any of a set of pre-defined behavioral patterns.
 
-![Supervised pipeline in DeepOF](../deepof_supervised.png)
+![Supervised pipeline in DeepOF](/assets/deepof/deepof_supervised.png)
 
 This way, we can tag both individual and social behaviors with just a few commands! Let's see a basic example:
 
@@ -67,7 +67,7 @@ trained_model = my_deepof_project.deep_unsupervised_embedding(
 We then also include an interpretability pipeline to explore what these retrieved clusters are, relying on both Shapley Additive Explanations (SHAP) and direct mappings from clusters to video snippets. Moreover, regardless of the type of analysis you chose, DeepOF has you covered with an extensive set of post-hoc analysis and
 visualization tools. Below you can see the SHAP results, as well as video snippets, for a huddling cluster enriched in animals that were exposed to chronic stress.
 
-![Unsupervised pipeline in DeepOF](../deepof_unsupervised.gif)
+![Unsupervised pipeline in DeepOF](/assets/deepof/deepof_unsupervised.gif)
 
 That's all for now. All in all, DeepOF is a versatile tool that can help you extract meaningful information from your animal behavior data, and we hope you find it as useful as we do!
 
