@@ -88,7 +88,7 @@ La secuencia más corta también ayuda en el entrenamiento autosupervisado. DINO
 
 ### Robusto ante canales faltantes
 
-También quitamos canales en el momento de evaluar. En PBMC, con 5 canales, quitamos todos los subconjuntos posibles de canales, y en BSCCM, con 29, subconjuntos al azar de tamaño creciente. En ambos casos ChannelMixer se degrada más lentamente que el tokenizador estándar. Sin 25 de los 29 canales de BSCCM, todavía alcanza un F1 de 37,72, contra 3,62 del tokenizador estándar.
+También removimos canales en el momento de evaluar. En PBMC sacamos todos los subsets posibles de canales, y en BSCCM, con 29, subconjuntos al azar de tamaño creciente. En ambos casos ChannelMixer se degrada más lentamente que el tokenizador estándar. Mientras que la ventaja sobre estándar es relativamente poca para PBMC (donde todos los canales son esenciales), CM retiene un F1 de 37,72 contra 3,62 del tokenizador estándar en BSCCM incluso removiendo 25 de los 29 canales.
 
 ![Robustez ante canales faltantes](/channelmixer/es/CM_8_robustness.png "Robustez ante canales faltantes")
 

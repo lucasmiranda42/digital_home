@@ -88,7 +88,7 @@ The shorter sequence also helps in self-supervised training. DINOv2 trains more 
 
 ### Robust to missing channels
 
-We also removed channels at test time. On the 5-channel PBMC dataset we removed every possible subset of channels, and on the 29-channel BSCCM dataset random subsets of increasing size. ChannelMixer degrades more slowly than the standard tokenizer in both. With 25 of the 29 BSCCM channels removed, it still reaches 37.72 F1, against 3.62 for the standard tokenizer.
+We also removed channels at test time. On the 5-channel PBMC dataset we removed every possible subset of channels, and on the 29-channel BSCCM dataset random subsets of increasing size. ChannelMixer degrades more slowly than the standard tokenizer in both. While the advantage on PBMC (where all channels are essential) is slight, CM still reaches 37.72 F1 against 3.62 for the standard tokenizer with 25 of the 29 BSCCM channels removed.
 
 ![Robustness to missing channels](/channelmixer/en/CM_6_robustness.png "Robustness to missing channels")
 
