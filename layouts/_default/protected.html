@@ -1,0 +1,48 @@
+{{- define "main" }}
+
+<header class="page-header">
+    <h1>{{ .Title }}</h1>
+    {{- with .Description }}
+    <div class="post-description">{{ . }}</div>
+    {{- end }}
+</header>
+
+<form id="searchbox" autocomplete="off">
+    <input id="pp-input" type="password" autofocus placeholder="Password ↵" aria-label="password" maxlength="128">
+</form>
+<p id="pp-error" class="post-description" role="alert" style="min-height:1.5em;margin-top:12px"></p>
+
+<script>
+(() => {
+  const input = document.getElementById("pp-input");
+  const error = document.getElementById("pp-error");
+  const KEY = "pp:" + location.pathname;
+  const ub64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  let payload = fetch("payload.json", { cache: "no-store" }).then((r) => r.json());
+
+  async function unlock(pw) {
+    const p = await payload;
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw.normalize("NFC").trim()), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: ub64(p.salt), iterations: p.kdf.iterations, hash: p.kdf.hash },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub64(p.iv) }, key, ub64(p.ct)));
+    try { sessionStorage.setItem(KEY, pw); } catch {}
+    document.open(); document.write(html); document.close();
+  }
+
+  document.getElementById("searchbox").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    error.textContent = "";
+    input.disabled = true;
+    try { await unlock(input.value); }
+    catch { error.textContent = "Incorrect password."; input.disabled = false; input.select(); }
+  });
+
+  let saved = null;
+  try { saved = sessionStorage.getItem(KEY); } catch {}
+  if (saved) unlock(saved).catch(() => sessionStorage.removeItem(KEY));
+})();
+</script>
+
+{{- end }}{{/* end main */}}
