@@ -1,0 +1,163 @@
+{{- /*
+  Interactive scaling calculator: tokens, attention pairs and GFLOPs for the standard,
+  rolled-out and ChannelMixer tokenizers as the number of channels K changes.
+  Usage: {{< scaling-calculator lang="en" >}} or {{< scaling-calculator lang="es" >}}
+  GFLOPs: ViT-Small, 16 x 16 patches, 224 x 224 input, read from the vector GFLOPs plot of the
+  ChannelMixer NeurIPS 2026 paper at K = 1, 10, ..., 100 (exact there); other K use a fit
+  (linear for standard and ChannelMixer, quadratic for rolled-out; max error 2%).
+*/ -}}
+{{- $lang := .Get "lang" | default "en" -}}
+<div class="scc" data-lang="{{ $lang }}">
+  <div class="scc-controls">
+    <label class="scc-k"><span class="scc-klabel"></span> <strong class="scc-kval"></strong>
+      <input type="range" min="1" max="100" step="1" value="29"></label>
+    <div class="scc-row2">
+      <div class="scc-group scc-presets" role="group"></div>
+      <div class="scc-group scc-sizes" role="radiogroup"></div>
+    </div>
+  </div>
+  <p class="scc-summary" aria-live="polite"></p>
+  <div class="scc-panels"></div>
+  <p class="scc-foot"></p>
+</div>
+<style>
+.scc { --scc-std: #868c92; --scc-roll: #c0472f; --scc-cm: #005cad; --scc-track: rgba(0,0,0,0.05);
+  margin: 8px 0 var(--content-gap); font-size: 15px; }
+body.dark .scc { --scc-std: #7a8086; --scc-roll: #e0735a; --scc-cm: #5ea3e8; --scc-track: rgba(255,255,255,0.06); }
+.scc-k { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 10px; color: var(--primary); }
+.scc-k strong { min-width: 2.2em; font-variant-numeric: tabular-nums; }
+.scc-k input { width: 100%; min-width: 0; margin: 0; accent-color: var(--scc-cm); }
+.scc-row2 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin: 10px 0 12px; }
+.scc-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.scc button { font: inherit; font-size: 13px; padding: 3px 10px; border-radius: 14px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--entry); color: var(--primary); }
+.scc button[aria-checked="true"], .scc button[aria-pressed="true"] { background: var(--scc-cm); border-color: var(--scc-cm); color: #fff; }
+body.dark .scc button[aria-checked="true"], body.dark .scc button[aria-pressed="true"] { color: #10151b; }
+.scc button:focus-visible, .scc input:focus-visible { outline: 2px solid var(--scc-cm); outline-offset: 2px; }
+.scc-summary { min-height: 3em; margin: 0 0 12px; color: var(--primary); line-height: 1.5; }
+.scc-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+@media (max-width: 640px) { .scc-panels { grid-template-columns: 1fr; gap: 16px; } }
+.scc-panel h4 { font-size: 14px; margin: 0 0 2px; color: var(--primary); }
+.scc-panel .sub { font-size: 12px; color: var(--secondary); margin-bottom: 8px; min-height: 1.4em; }
+@media (min-width: 641px) { .scc-panel .sub { min-height: 2.8em; } }
+.scc-bar { display: grid; grid-template-columns: 1fr; gap: 2px; margin-bottom: 8px; }
+.scc-bar .top { display: flex; justify-content: space-between; font-size: 13px; color: var(--secondary); }
+.scc-bar .top b { color: var(--primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+.scc-bar .track { height: 10px; background: var(--scc-track); border-radius: 0 4px 4px 0; position: relative; }
+.scc-bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; transition: width 200ms ease; }
+.scc-bar.na .top b { color: var(--secondary); font-weight: 400; }
+.scc-foot { font-size: 13px; color: var(--secondary); line-height: 1.5; margin: 6px 0 0; }
+@media (prefers-reduced-motion: reduce) { .scc-bar .fill { transition: none; } }
+</style>
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling.previousElementSibling;
+  var es = root.dataset.lang === "es", loc = es ? "es" : "en";
+  var MEAS_K = [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+  var MEAS = { std: [4.21, 4.39, 4.58, 4.77, 4.96, 5.16, 5.35, 5.54, 5.74, 5.93, 6.12],
+               cm: [5.26, 10.14, 15.56, 20.98, 26.40, 31.83, 37.25, 42.67, 48.10, 53.51, 58.93],
+               roll: [4.63, 77.97, 226.73, 446.24, 736.56, 1097.83, 1529.88, 2032.38, 2606.74, 3250.77, 3966.71] };
+  var FIT = { std: function (k) { return 0.01929 * k + 4.19296; }, cm: function (k) { return 0.54217 * k + 4.71749; },
+              roll: function (k) { return 0.35422 * k * k + 4.24162 * k + 0.12789; } };
+  var M = [["std", es ? "Estándar" : "Standard"], ["roll", es ? "Desenrollado" : "Rolled-out"], ["cm", "ChannelMixer"]];
+  var T = es ? {
+      k: "Número de canales K:", px: "píxeles", tok: "Tokens en el ViT", pairs: "Pares de atención por capa del ViT", gf: "GFLOPs (ViT-S)",
+      logs: "escala logarítmica", meas: "medido", est: "≈ estimado", extra: "≈ extrapolado desde 224 × 224",
+      sum: function (k, s, rt, ct, x, g) { if (k === 1) return "Con un solo canal, los tres tokenizadores le dan al ViT " + ct + " tokens a " + s + " × " + s + " píxeles."; return "Con " + k + " canales a " + s + " × " + s + " píxeles, el tokenizador desenrollado le da al ViT " + rt + " tokens, " + x + " veces más que los " + ct + " de ChannelMixer" + (g ? ", y necesita " + g + " sus GFLOPs." : "."); },
+      foot: "Parches de 16 × 16. ChannelMixer también calcula una atención corta dentro de cada parche, sobre K + 1 tokens en cada uno de sus 3 bloques; está incluida en los GFLOPs. Los GFLOPs a 224 × 224 vienen del gráfico del artículo (medidos en K = 1, 10, …, 100, ajustados entre esos valores); para imágenes más grandes se extrapolan: el costo por token crece con el número de parches y el de la atención, con su cuadrado."
+    } : {
+      k: "Number of channels K:", px: "pixels", tok: "Tokens in the ViT", pairs: "Attention pairs per ViT layer", gf: "GFLOPs (ViT-S)",
+      logs: "log scale", meas: "measured", est: "≈ estimated", extra: "≈ extrapolated from 224 × 224",
+      sum: function (k, s, rt, ct, x, g) { if (k === 1) return "With a single channel, all three tokenizers give the ViT " + ct + " tokens at " + s + " × " + s + " pixels."; return "With " + k + " channels at " + s + " × " + s + " pixels, the rolled-out tokenizer gives the ViT " + rt + " tokens, " + x + " times as many as ChannelMixer's " + ct + (g ? ", and needs " + g + " its GFLOPs." : "."); },
+      foot: "16 × 16 patches. ChannelMixer also computes a short attention inside each patch, over K + 1 tokens in each of its 3 blocks; it is included in the GFLOPs. GFLOPs at 224 × 224 come from the paper's plot (measured at K = 1, 10, …, 100, fitted in between); for larger images they are extrapolated, with per-token costs growing with the number of patches and attention costs with its square."
+    };
+  var PRESETS = [["RGB", 3], ["PBMC", 5], ["So2Sat", 18], ["BSCCM", 29], ["", 100]];
+  var SIZES = [224, 384, 512];
+  var st = { k: 29, size: 224 };
+  var nf = new Intl.NumberFormat(loc), cf = new Intl.NumberFormat(loc, { notation: "compact", maximumFractionDigits: 1 }),
+      gf = new Intl.NumberFormat(loc, { maximumFractionDigits: 1, minimumFractionDigits: 1 }),
+      xf = new Intl.NumberFormat(loc, { maximumFractionDigits: 0 });
+
+  root.querySelector(".scc-klabel").textContent = T.k;
+  var rng = root.querySelector('input[type="range"]');
+  rng.setAttribute("aria-label", T.k);
+  rng.addEventListener("input", function () { st.k = +rng.value; render(); });
+  var pre = root.querySelector(".scc-presets");
+  PRESETS.forEach(function (p) {
+    var b = document.createElement("button"); b.type = "button"; b.dataset.k = p[1];
+    b.textContent = p[0] ? p[0] + " (" + p[1] + ")" : String(p[1]);
+    b.addEventListener("click", function () { st.k = p[1]; render(); });
+    pre.appendChild(b);
+  });
+  var sz = root.querySelector(".scc-sizes"); sz.setAttribute("aria-label", T.px);
+  SIZES.forEach(function (s, i) {
+    var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.dataset.s = s;
+    b.textContent = s + " × " + s;
+    b.addEventListener("click", function () { st.size = s; render(); });
+    b.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
+      e.preventDefault(); st.size = SIZES[(i + d + SIZES.length) % SIZES.length]; render(); sz.querySelector('[aria-checked="true"]').focus();
+    });
+    sz.appendChild(b);
+  });
+
+  // log-scale bars: fixed scale per panel so bars move as K changes
+  var PANELS = [["tok", T.tok, 1, 1024 * 100], ["pairs", T.pairs, 1, Math.pow(1024 * 100, 2)], ["gf", T.gf, 1, 100000]];
+  var wrap = root.querySelector(".scc-panels");
+  PANELS.forEach(function (p) {
+    var d = document.createElement("div"); d.className = "scc-panel"; d.dataset.p = p[0];
+    d.innerHTML = "<h4></h4><div class='sub'></div>" + M.map(function (m) {
+      return "<div class='scc-bar' data-m='" + m[0] + "'><div class='top'><span>" + m[1] + "</span><b></b></div><div class='track'><div class='fill' style='background:var(--scc-" + m[0] + ")'></div></div></div>";
+    }).join("");
+    d.querySelector("h4").textContent = p[1];
+    wrap.appendChild(d);
+  });
+  root.querySelector(".scc-foot").textContent = T.foot;
+  var logw = function (v, max) { return Math.max(1.5, Math.log10(Math.max(v, 1)) / Math.log10(max) * 100); };
+
+  // Measured values at 224 x 224 (K = 1, 10, ..., 100); fits in between. For larger images,
+  // per-token costs scale with the number of patches N and attention with N^2 (ViT-S: 9.216e-6
+  // GFLOPs per attention pair over 12 layers, which matches the rolled-out K^2 term exactly).
+  var PAIR = 9.216e-6, N0 = 196;
+  function gflops(m, k, n) {
+    n = n || N0;
+    if (n === N0) {
+      var i = MEAS_K.indexOf(k);
+      return i >= 0 ? { v: MEAS[m][i], kind: "meas" } : { v: FIT[m](k), kind: "est" };
+    }
+    var r = n / N0, v;
+    if (m === "roll") v = (0.12789 + 4.24162 * k) * r + 0.35422 * k * k * r * r;
+    else v = (FIT[m](k) - PAIR * N0 * N0) * r + PAIR * n * n;
+    return { v: v, kind: "extra" };
+  }
+  function render() {
+    var k = st.k, s = st.size, N = Math.pow(s / 16, 2);
+    rng.value = k; root.querySelector(".scc-kval").textContent = k;
+    pre.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.k === k); });
+    sz.querySelectorAll("button").forEach(function (b) { var on = +b.dataset.s === s; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
+    var tok = { std: N, roll: k * N, cm: N };
+    var vals = {
+      tok: function (m) { return [tok[m], nf.format(tok[m])]; },
+      pairs: function (m) { var v = tok[m] * tok[m]; return [v, v >= 1e5 ? cf.format(v) : nf.format(v)]; },
+      gf: function (m) { var g = gflops(m, k, N); return [g.v, gf.format(g.v)]; }
+    };
+    PANELS.forEach(function (p) {
+      var el = wrap.querySelector('[data-p="' + p[0] + '"]');
+      var sub = p[0] === "gf" ? T[gflops("cm", k, N).kind] + ", " + T.logs : T.logs;
+      el.querySelector(".sub").textContent = sub;
+      M.forEach(function (m) {
+        var b = el.querySelector('[data-m="' + m[0] + '"]'), r = vals[p[0]](m[0]);
+        b.classList.toggle("na", r[0] === null);
+        b.querySelector("b").textContent = r[1];
+        b.querySelector(".fill").style.width = r[0] === null ? "0%" : logw(r[0], p[3]) + "%";
+      });
+    });
+    var ratio = gflops("roll", k, N).v / gflops("cm", k, N).v;
+    var ex = MEAS_K.indexOf(k) >= 0, rs = ratio < 10 ? gf.format(ratio) : xf.format(ratio);
+    ex = ex && s === 224;
+    var g = es ? (ex ? "" : "unas ") + rs + " veces" : (ex ? "" : "about ") + rs + " times";
+    root.querySelector(".scc-summary").textContent = T.sum(k, s, nf.format(k * N), nf.format(N), k, g);
+  }
+  render();
+})();
+</script>

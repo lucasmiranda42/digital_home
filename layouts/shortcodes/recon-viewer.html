@@ -1,0 +1,123 @@
+{{- /*
+  Before/after viewer for ChannelMixer reconstructions of unseen HPA cells.
+  Usage: {{< recon-viewer lang="en" >}} or {{< recon-viewer lang="es" >}}
+  Images: static/channelmixer/recon/s{1-4}_{channel}_{orig|ae|sup}.png, extracted from the
+  reconstruction figure of the ChannelMixer NeurIPS 2026 paper (HPA test cells, viridis per channel).
+*/ -}}
+{{- $lang := .Get "lang" | default "en" -}}
+<div class="rcv" data-lang="{{ $lang }}" data-base="{{ "channelmixer/recon/" | absURL }}">
+  <div class="rcv-bar">
+    <div class="rcv-group" role="radiogroup" data-kind="sample"></div>
+    <div class="rcv-group" role="radiogroup" data-kind="mode"></div>
+  </div>
+  <div class="rcv-main">
+    <div class="rcv-stage">
+      <img class="rcv-orig" alt="">
+      <img class="rcv-rec" alt="">
+      <div class="rcv-handle" aria-hidden="true"><span></span></div>
+      <span class="rcv-tag rcv-tag-l"></span><span class="rcv-tag rcv-tag-r"></span>
+      <input class="rcv-range" type="range" min="0" max="100" value="50">
+    </div>
+    <div class="rcv-side">
+      <div class="rcv-thumbs" role="radiogroup"></div>
+      <p class="rcv-note"></p>
+    </div>
+  </div>
+</div>
+<style>
+.rcv { --rcv-accent: #005cad; margin: 8px 0 var(--content-gap); font-size: 15px; }
+body.dark .rcv { --rcv-accent: #5ea3e8; }
+.rcv-bar { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 12px; }
+.rcv-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.rcv button { font: inherit; font-size: 14px; padding: 4px 12px; border-radius: 16px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--entry); color: var(--primary); }
+.rcv button[aria-checked="true"] { background: var(--rcv-accent); border-color: var(--rcv-accent); color: #fff; }
+body.dark .rcv button[aria-checked="true"] { color: #10151b; }
+.rcv button:focus-visible { outline: 2px solid var(--rcv-accent); outline-offset: 2px; }
+.rcv-main { display: grid; grid-template-columns: minmax(0, 400px) 1fr; gap: 20px; align-items: start; }
+@media (max-width: 600px) { .rcv-main { grid-template-columns: 1fr; } }
+.rcv-stage { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; touch-action: none; cursor: ew-resize; user-select: none; }
+.rcv-stage img { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; display: block; border-radius: 0; }
+.rcv-rec { clip-path: inset(0 0 0 50%); }
+.rcv-handle { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; pointer-events: none; }
+.rcv-handle::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: #fff; box-shadow: 0 0 3px rgba(0,0,0,0.5); }
+.rcv-handle span { position: absolute; top: 50%; left: -14px; width: 28px; height: 28px; margin-top: -14px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+.rcv-handle span::before { content: "\2039\00a0\203A"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: #333; line-height: 1; }
+.rcv-tag { position: absolute; top: 8px; padding: 2px 8px; border-radius: 4px; font-size: 13px; background: rgba(0,0,0,0.55); color: #fff; pointer-events: none; }
+.rcv-tag-l { left: 8px; } .rcv-tag-r { right: 8px; }
+.rcv-range { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; pointer-events: none; }
+.rcv-stage:has(.rcv-range:focus-visible) { outline: 2px solid var(--rcv-accent); outline-offset: 2px; }
+.rcv-thumbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 280px; }
+@media (max-width: 600px) { .rcv-thumbs { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: none; gap: 6px; } .rcv-thumbs span { font-size: 11px; } }
+.rcv-thumbs button { padding: 0; border-radius: 6px; overflow: hidden; background: none; border: 2px solid transparent; display: block; }
+.rcv-thumbs button[aria-checked="true"] { border-color: var(--rcv-accent); background: none; }
+.rcv-thumbs img { width: 100%; margin: 0; display: block; aspect-ratio: 1; border-radius: 0; }
+.rcv-thumbs span { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--secondary); padding: 3px 0 2px; text-align: center; }
+.rcv-thumbs button[aria-checked="true"] span { color: var(--primary); font-weight: 600; }
+.rcv-note { font-size: 14px; color: var(--secondary); line-height: 1.5; margin: 14px 0 0; }
+</style>
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling.previousElementSibling;
+  var base = root.dataset.base, es = root.dataset.lang === "es";
+  var CH = ["microtubules", "protein", "nucleus", "er"];
+  var CHN = es ? ["Microtúbulos", "Proteína", "Núcleo", "RE"] : ["Microtubules", "Protein", "Nucleus", "ER"];
+  var MODES = [["ae", es ? "Autoencoder preentrenado" : "Pretrained autoencoder"], ["sup", es ? "Tras el ajuste en HPA" : "After fine-tuning on HPA"]];
+  var T = es ? { cell: "Célula", orig: "Original", rec: "Reconstrucción", alt: "Canal {c} de la célula de test {s}, original a la izquierda y reconstrucción a la derecha",
+                 note: { ae: "Reconstrucción del autoencoder preentrenado, sin supervisión. Error absoluto medio en las 13.051 imágenes de test: 0,592.",
+                         sup: "Reconstrucción tras el ajuste supervisado en HPA, con la pérdida de reconstrucción como regularizador. Error absoluto medio: 0,161." } }
+             : { cell: "Cell", orig: "Original", rec: "Reconstruction", alt: "Channel {c} of test cell {s}, original on the left and reconstruction on the right",
+                 note: { ae: "Reconstruction by the pretrained autoencoder, without any task supervision. Mean absolute error on the 13,051 test images: 0.592.",
+                         sup: "Reconstruction after supervised fine-tuning on HPA, keeping the reconstruction loss as a regulariser. Mean absolute error: 0.161." } };
+  var st = { s: 1, c: 0, m: "ae", pos: 50 };
+  var url = function (s, c, v) { return base + "s" + s + "_" + CH[c] + "_" + v + ".png"; };
+  var imO = root.querySelector(".rcv-orig"), imR = root.querySelector(".rcv-rec"), hd = root.querySelector(".rcv-handle"),
+      rng = root.querySelector(".rcv-range"), stage = root.querySelector(".rcv-stage");
+  root.querySelector(".rcv-tag-l").textContent = T.orig;
+
+  function radio(container, items, key, label) {
+    container.setAttribute("aria-label", label);
+    items.forEach(function (it, i) {
+      var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio");
+      b.dataset.v = it[0]; b.innerHTML = it[1];
+      b.addEventListener("click", function () { st[key] = it[0]; render(); });
+      b.addEventListener("keydown", function (e) {
+        var d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+        if (!d) return; e.preventDefault(); st[key] = items[(i + d + items.length) % items.length][0]; render();
+        container.querySelector('[aria-checked="true"]').focus();
+      });
+      container.appendChild(b);
+    });
+  }
+  radio(root.querySelector('[data-kind="sample"]'), [1, 2, 3, 4].map(function (s) { return [s, T.cell + " " + s]; }), "s", T.cell);
+  radio(root.querySelector('[data-kind="mode"]'), MODES, "m", T.rec);
+  var thumbs = root.querySelector(".rcv-thumbs");
+  radio(thumbs, CH.map(function (_, c) { return [c, '<img alt=""><span>' + CHN[c] + "</span>"]; }), "c", "Channel");
+
+  function setPos(p) {
+    st.pos = Math.max(0, Math.min(100, p));
+    imR.style.clipPath = "inset(0 0 0 " + st.pos + "%)"; hd.style.left = st.pos + "%"; rng.value = st.pos;
+  }
+  function render() {
+    root.querySelectorAll("[role=radiogroup]").forEach(function (g) {
+      var key = g === thumbs ? "c" : g.dataset.kind === "sample" ? "s" : "m";
+      g.querySelectorAll("button").forEach(function (b) {
+        var on = String(st[key]) === b.dataset.v; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1;
+      });
+    });
+    imO.src = url(st.s, st.c, "orig"); imR.src = url(st.s, st.c, st.m);
+    imO.alt = T.alt.replace("{c}", CHN[st.c]).replace("{s}", st.s); imR.alt = "";
+    thumbs.querySelectorAll("img").forEach(function (im, c) { im.src = url(st.s, c, "orig"); });
+    root.querySelector(".rcv-tag-r").textContent = T.rec;
+    root.querySelector(".rcv-note").textContent = T.note[st.m];
+    rng.setAttribute("aria-label", T.orig + " / " + T.rec);
+  }
+  rng.addEventListener("input", function () { setPos(+rng.value); });
+  var drag = function (e) { var r = stage.getBoundingClientRect(); setPos((e.clientX - r.left) / r.width * 100); };
+  stage.addEventListener("pointerdown", function (e) { stage.setPointerCapture(e.pointerId); drag(e); });
+  stage.addEventListener("pointermove", function (e) { if (stage.hasPointerCapture(e.pointerId)) drag(e); });
+  render(); setPos(50);
+})();
+</script>

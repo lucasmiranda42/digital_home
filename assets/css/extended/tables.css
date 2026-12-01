@@ -1,0 +1,8 @@
+/* Centre tables in posts. PaperMod makes tables full-width blocks, which pushes
+   narrow tables to the left; fit-content keeps horizontal scrolling for wide ones. */
+.post-content table {
+    width: fit-content;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+}
