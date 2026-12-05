@@ -100,6 +100,11 @@
 .home-news-list {
     display: grid;
     gap: 12px;
+    max-height: 340px;
+    overflow-y: auto;
+    padding-right: 8px;
+    margin-bottom: 32px;
+    scroll-padding: var(--gap);
 }
 
 .news-entry {
@@ -140,6 +145,11 @@
 
     .home-pubs-scroll .pub-entry {
         min-height: 240px;
+    }
+
+    .home-news-list {
+        max-height: 420px;
+        padding-right: 4px;
     }
 
     .news-entry {
