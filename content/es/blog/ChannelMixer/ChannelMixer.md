@@ -15,7 +15,7 @@ cover:
 
 ![ChannelMixer explicado en un cómic](/channelmixer/channelmixer_comic_es.webp "ChannelMixer explicado en un cómic")
 
-*De noche, todos los gatos son pardos.*
+{{< center >}}*De noche, todos los gatos son pardos.*{{< /center >}}
 
 Minerva tiene una forma peculiar de daltonismo: percibe un solo color. En una imagen natural, los canales rojo, verde y azul que procesa nuestra retina están fuertemente correlacionados, así que afuera igual reconoce los árboles alrededor de su casa y las nubes en el cielo. Si trabajara como bióloga celular, su situación sería muy distinta. En microscopía de fluorescencia, cada canal muestra una estructura distinta, como el núcleo, la membrana o el citosol, y los canales suelen estar poco correlacionados entre sí. Visto por separado, cada canal muestra solo una parte de la célula.
 
