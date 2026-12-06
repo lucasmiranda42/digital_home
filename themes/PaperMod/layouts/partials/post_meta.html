@@ -25,7 +25,8 @@
 {{- $names = $names | append (htmlEscape .) }}
 {{- end }}
 {{- end }}
-{{- $scratch.Add "meta" (slice (delimit $names ", ")) }}
+{{- $and := cond (eq .Language.Lang "es") " y " " and " }}
+{{- $scratch.Add "meta" (slice (delimit $names ", " $and)) }}
 {{- else }}
 {{- with (partial "author.html" .) }}
 {{- $scratch.Add "meta" (slice .) }}
