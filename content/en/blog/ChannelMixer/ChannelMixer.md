@@ -8,10 +8,14 @@ aliases: ["/blog/ChannelMixer/"]
 tags: ["Papers", "NeurIPS", "Machine Learning", "Deep Learning", "Vision Transformers", "Microscopy", "Remote Sensing"]
 author: ["Lucas Miranda"]
 cover:
-  image: channelmixer_cover.png
+  image: /channelmixer/channelmixer_thumb.webp
   alt: "ChannelMixer overview"
   hiddenInSingle: true
 ---
+
+![ChannelMixer explained as a comic](/channelmixer/channelmixer_comic.webp "ChannelMixer explained as a comic")
+
+*ChannelMixer in three rows: why microscopy needs many channels, why that is a problem for Vision Transformers, and how ChannelMixer keeps one token per patch.*
 
 Imagine Minerva, who has a peculiar form of colour blindness: she perceives only one colour. In a natural image, the red, green and blue channels that our retinas process are strongly correlated, so outside she can still recognise the trees around her house and the clouds in the sky. Working as a cell biologist, her situation would be very different. In fluorescence microscopy, each channel shows a distinct structure, such as the nucleus, the membrane or the cytosol, and the channels are often weakly correlated. Viewed on its own, each channel shows only part of the cell.
 
