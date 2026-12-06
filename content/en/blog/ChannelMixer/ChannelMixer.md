@@ -6,7 +6,7 @@ series: ["Papers", "Machine Learning", "Computer Vision", "NeurIPS"]
 weight: 1
 aliases: ["/blog/ChannelMixer/"]
 tags: ["Papers", "NeurIPS", "Machine Learning", "Deep Learning", "Vision Transformers", "Microscopy", "Remote Sensing"]
-author: ["Lucas Miranda"]
+author: ["Lucas Miranda", "Lukas Miklautz"]
 cover:
   image: /channelmixer/channelmixer_comic.webp
   alt: "ChannelMixer overview"

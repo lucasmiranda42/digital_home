@@ -13,8 +13,23 @@
 {{- end }}
 
 {{- if not (.Param "hideAuthor") -}}
+{{- if and (eq page .) .Params.author }}
+{{- /* On the post page itself, link each author that has an entry in params.authorLinks */}}
+{{- $links := site.Params.authorLinks | default dict }}
+{{- $names := slice }}
+{{- range (slice | append .Params.author) }}
+{{- $url := index $links (lower .) }}
+{{- if $url }}
+{{- $names = $names | append (printf "<a href=\"%s\" target=\"_blank\" rel=\"noopener\">%s</a>" $url (htmlEscape .)) }}
+{{- else }}
+{{- $names = $names | append (htmlEscape .) }}
+{{- end }}
+{{- end }}
+{{- $scratch.Add "meta" (slice (delimit $names ", ")) }}
+{{- else }}
 {{- with (partial "author.html" .) }}
 {{- $scratch.Add "meta" (slice .) }}
+{{- end }}
 {{- end }}
 {{- end }}
 

@@ -19,6 +19,10 @@ params:
   description: "An ape in awe. Postdoctoral researcher at EPFL MLBio."
   keywords: ["Machine Learning", "Medical Informatics", "Bioinformatics"]
   author: Me
+  # Author names on post pages link to these pages (keys must be lowercase)
+  authorLinks:
+    lucas miranda: "https://scholar.google.com/citations?user=IVorpyEAAAAJ"
+    lukas miklautz: "https://scholar.google.com/citations?user=NFxHpE4AAAAJ"
   assets:
     favicon: "/assets/favicon.ico"
 

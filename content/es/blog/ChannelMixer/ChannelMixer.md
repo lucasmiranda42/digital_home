@@ -6,7 +6,7 @@ series: ["Artículos", "Aprendizaje Automático", "Visión por Computadora", "Ne
 weight: 1
 aliases: ["/blog/ChannelMixer/"]
 tags: ["Artículos", "NeurIPS", "Aprendizaje Automático", "Aprendizaje Profundo", "Vision Transformers", "Microscopía", "Teledetección"]
-author: ["Lucas Miranda"]
+author: ["Lucas Miranda", "Lukas Miklautz"]
 cover:
   image: /channelmixer/channelmixer_comic_es.webp
   alt: "Resumen de ChannelMixer"
