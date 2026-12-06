@@ -8,10 +8,14 @@ aliases: ["/blog/ChannelMixer/"]
 tags: ["Artículos", "NeurIPS", "Aprendizaje Automático", "Aprendizaje Profundo", "Vision Transformers", "Microscopía", "Teledetección"]
 author: ["Lucas Miranda"]
 cover:
-  image: /channelmixer_cover.png
+  image: /channelmixer/channelmixer_thumb.webp
   alt: "Resumen de ChannelMixer"
   hiddenInSingle: true
 ---
+
+![ChannelMixer explicado en un cómic](/channelmixer/channelmixer_comic.webp "ChannelMixer explicado en un cómic")
+
+*ChannelMixer en tres filas: por qué la microscopía necesita muchos canales, por qué eso es un problema para los Vision Transformers y cómo ChannelMixer mantiene un token por parche.*
 
 Minerva tiene una forma peculiar de daltonismo: percibe un solo color. En una imagen natural, los canales rojo, verde y azul que procesa nuestra retina están fuertemente correlacionados, así que afuera igual reconoce los árboles alrededor de su casa y las nubes en el cielo. Si trabajara como bióloga celular, su situación sería muy distinta. En microscopía de fluorescencia, cada canal muestra una estructura distinta, como el núcleo, la membrana o el citosol, y los canales suelen estar poco correlacionados entre sí. Visto por separado, cada canal muestra solo una parte de la célula.
 
