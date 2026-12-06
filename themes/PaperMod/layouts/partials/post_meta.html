@@ -26,7 +26,8 @@
 {{- end }}
 {{- end }}
 {{- $and := cond (eq .Language.Lang "es") " y " " and " }}
-{{- $scratch.Add "meta" (slice (delimit $names ", " $and)) }}
+{{- /* One span, so the flex layout of .post-meta keeps the spaces around "and" */}}
+{{- $scratch.Add "meta" (slice (printf "<span>%s</span>" (delimit $names ", " $and))) }}
 {{- else }}
 {{- with (partial "author.html" .) }}
 {{- $scratch.Add "meta" (slice .) }}
