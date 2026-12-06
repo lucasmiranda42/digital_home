@@ -13,9 +13,9 @@ cover:
   hiddenInSingle: true
 ---
 
-![ChannelMixer explained as a comic](/channelmixer/channelmixer_comic.webp "ChannelMixer explained as a comic")
-
 {{< center >}}*At night, all cats are grey.*{{< /center >}}
+
+![ChannelMixer explained as a comic](/channelmixer/channelmixer_comic.webp "ChannelMixer explained as a comic")
 
 Imagine Minerva, who has a peculiar form of colour blindness: she perceives only one colour. In a natural image, the red, green and blue channels that our retinas process are strongly correlated, so outside she can still recognise the trees around her house and the clouds in the sky. Working as a cell biologist, her situation would be very different. In fluorescence microscopy, each channel shows a distinct structure, such as the nucleus, the membrane or the cytosol, and the channels are often weakly correlated. Viewed on its own, each channel shows only part of the cell.
 
